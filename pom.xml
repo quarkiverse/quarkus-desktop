@@ -34,7 +34,7 @@
         <maven.compiler.release>21</maven.compiler.release>
         <!-- An application can depend on a later SWT release. Not swt.version : SWT reads a system property of that name
              (the version of its native libraries), which Maven passes to the tests -->
-        <version.swt>3.135.0</version.swt>
+        <version.swt>3.136.0</version.swt>
     </properties>
 
     <dependencyManagement>
