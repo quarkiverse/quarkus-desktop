@@ -165,7 +165,6 @@ class SwtNativeAccessTest {
                 "org.eclipse.swt.widgets.Display#embeddedProc(long,long,long,long)",
                 "org.eclipse.swt.widgets.Display#monitorEnumProc(long,long,long,long)",
                 "org.eclipse.swt.widgets.Tracker#transparentProc(long,long,long,long)",
-                "org.eclipse.swt.widgets.Tree#CompareFunc(long,long,long)",
                 "org.eclipse.swt.graphics.Device#EnumFontFamProc(long,long,long,long)",
                 // static callbacks : new Callback(BidiUtil.class, "EnumSystemLanguageGroupsProc", 5)
                 "org.eclipse.swt.internal.BidiUtil#EnumSystemLanguageGroupsProc(long,long,long,long,long)",
