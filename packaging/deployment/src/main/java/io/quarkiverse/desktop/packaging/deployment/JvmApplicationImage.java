@@ -24,6 +24,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import io.quarkiverse.desktop.packaging.deployment.macos.MacBundle;
+import io.quarkiverse.desktop.packaging.deployment.windows.PeImports;
 import io.quarkiverse.desktop.packaging.spi.PackagedJvmOptionBuildItem;
 
 /**
@@ -409,6 +410,12 @@ final class JvmApplicationImage {
         if (context.os() == TargetOs.WINDOWS) {
             // jpackage writes a read-only launcher, which mvn clean cannot delete
             image.launcherPath().toFile().setWritable(true);
+            // some JDKs have a signed launcher (the Microsoft Build of OpenJDK) : jpackage writes the icon and the
+            // version over its signature, but the header still has its address, and signtool rejects the file then
+            Optional<byte[]> unsigned = PeImports.withoutSignature(Files.readAllBytes(image.launcherPath()));
+            if (unsigned.isPresent()) {
+                Files.write(image.launcherPath(), unsigned.get());
+            }
         }
         if (!uberJar) {
             Path application = switch (context.os()) {

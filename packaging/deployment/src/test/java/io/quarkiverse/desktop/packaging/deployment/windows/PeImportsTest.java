@@ -11,6 +11,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
@@ -246,5 +247,23 @@ public class PeImportsTest {
         // not a library
         assertFalse(PeImports.unsigned("awt.dll".getBytes(StandardCharsets.US_ASCII)));
         assertFalse(PeImports.unsigned(new byte[0x400]));
+    }
+
+    /**
+     * The signature that jpackage leaves in the header of a signed launcher is removed, and nothing else changes.
+     */
+    @Test
+    void aLibraryWithoutItsSignature() {
+        byte[] library = library(0x200);
+        assertEquals(Optional.empty(), PeImports.withoutSignature(library));
+        ByteBuffer buffer = ByteBuffer.wrap(library).order(ByteOrder.LITTLE_ENDIAN);
+        buffer.putInt(0x58 + 108, 16);
+        assertEquals(Optional.empty(), PeImports.withoutSignature(library));
+        byte[] signed = library.clone();
+        ByteBuffer.wrap(signed).order(ByteOrder.LITTLE_ENDIAN).putInt(0x58 + 112 + 32, 0x400)
+                .putInt(0x58 + 112 + 36, 1400);
+        assertArrayEquals(library, PeImports.withoutSignature(signed).orElseThrow());
+        assertFalse(PeImports.unsigned(signed));
+        assertEquals(Optional.empty(), PeImports.withoutSignature(new byte[0x400]));
     }
 }

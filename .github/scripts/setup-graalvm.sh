@@ -25,7 +25,9 @@ else
   echo "$sha  $archive" | shasum -a 256 -c -
 fi
 if [[ "$file" == *.zip ]]; then
-  unzip -q "$archive" -d "$directory"
+  # the tar of Windows (bsdtar) extracts zip archives : the Windows runners have no unzip, and the tar of Git Bash (GNU
+  # tar) does not read them
+  "$SYSTEMROOT/System32/tar.exe" -xf "$archive" -C "$directory"
 else
   tar -xzf "$archive" -C "$directory"
 fi
