@@ -124,6 +124,26 @@ public final class PeImports {
     }
 
     /**
+     * A copy of a PE file without signature : the certificate table of its data directories is empty.
+     *
+     * @return empty for a file that has no signature, or that is not a PE file
+     */
+    public static Optional<byte[]> withoutSignature(byte[] file) {
+        int optional = optionalHeader(ByteBuffer.wrap(file).order(ByteOrder.LITTLE_ENDIAN));
+        if (optional < 0 || unsigned(file)) {
+            return Optional.empty();
+        }
+        byte[] copy = file.clone();
+        ByteBuffer buffer = ByteBuffer.wrap(copy).order(ByteOrder.LITTLE_ENDIAN);
+        int directories = optional + ((buffer.getShort(optional) & 0xffff) == 0x20b ? 112 : 96);
+        if (buffer.getInt(directories - 4) <= 4) {
+            return Optional.empty();
+        }
+        buffer.putLong(directories + 32, 0);
+        return Optional.of(copy);
+    }
+
+    /**
      * Whether a library imports a file, whatever the case of its name. A name that is not ASCII is compared in UTF-8,
      * which the linker of Visual Studio writes, and in the ANSI code page of the build.
      */

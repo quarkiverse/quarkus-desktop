@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- Desktop Packaging: `signtool` failed with `0x800700C1` on the launcher of a JVM application on Windows, when the JDK
+  has a signed launcher, such as the Microsoft Build of OpenJDK 25.0.5 on arm64.
+
 ## 1.0.0 - 2026-11-19
 
 ### Added
